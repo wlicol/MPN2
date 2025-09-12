@@ -55,6 +55,10 @@
 #
 #---------------------
 # 6. how change in the initial state changes the fixed point (for V4)
+#
+#---------------------
+# 7. appendix Table A1: dynamics of all variants for 39 models
+#
 
 
 # 1
@@ -395,6 +399,51 @@ for(tmpR in 1:81){
 # 6
 # --------------------------
 
+perSave2 <- NULL
 for(tmpR in 1:81){
-  finalS <- MPMSdecision(choiceN=1, ruleNum=tmpR, flag=0, epsilon=0, steps=10, printfull=-2)
+ finalS <- MPMSdecision(choiceN=1, ruleNum=tmpR, flag=0, epsilon=0, steps=10, printfull=-2)
+ nSame <- 0
+ if(finalS[1] == finalS[2]){ nSame <- nSame+1}
+ if(finalS[1] == finalS[3]){ nSame <- nSame+1}
+ if(finalS[4] == finalS[3]){ nSame <- nSame+1}
+ if(finalS[4] == finalS[2]){ nSame <- nSame+1}
+ perSsame <- nSame/4
+ perSave2 <- c(perSave2, perSsame)
+ cat(tmpR, "-> ", perSsame, "\n")
+}
+
+
+# 7
+# --------------------------
+
+
+source("MPN2-functions.R")
+source("MPN2-asynchronous.R")
+
+cat("RuleNum a b c d V1 V2 V1A V2A ")
+cat("V4 V5 V6 V4A V5A V6A\n")
+
+for(i in 1:81){
+ abcd <- Num2abcd(i)
+ preR <- min( equivalent3(i)[1], i) 
+ if(i == preR && (abs(abcd[2])+abs(abcd[3]) !=0) ){
+
+  cat(i, abcd, " ")
+
+  resV1  <- MPMSdecision(choiceN=1, ruleNum=i,  flag=-1, epsilon=0,  printfull=0)
+  resV2  <- MPMSdecision(choiceN=1, ruleNum=i,  flag=-1, epsilon=0.1,  printfull=0)
+  resV1A <- AMPMSdecision(choiceN=1, ruleNum=i,  flag=-1, epsilon=0, updateX=1, printfull=0)
+  resV2A <- AMPMSdecision(choiceN=1, ruleNum=i,  flag=-1, epsilon=0.1, updateX=1, printfull=0)
+
+  resV4  <- MPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=0,  printfull=0)
+  resV5  <- MPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=0.1,  printfull=0)
+  resV6  <- MPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=-0.1,  printfull=0)
+  resV4A <- AMPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=0, updateX=1, printfull=0)
+  resV5A <- AMPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=0.1, updateX=1, printfull=0)
+  resV6A <- AMPMSdecision(choiceN=1, ruleNum=i,  flag=0, epsilon=-0.1, updateX=1, printfull=0)
+
+  cat(resV1, resV2, resV1A, resV2A)
+  cat("\t",resV4, resV5, resV6,resV4A, resV5A,resV6A, "\n")
+
+ }
 }
